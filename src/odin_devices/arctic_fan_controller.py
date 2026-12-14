@@ -45,20 +45,21 @@ class ArcticFanController():
     def getHardwareDeviceIndex(self):
         files = os.listdir("/sys/class/hwmon")
         for file in files:
-            if os.path.isfile(file + "/name"):
-                with open(file + "/name") as f:
-                    if f.read() == "arctic_fan":
+            if os.path.isfile("/sys/class/hwmon/" + file + "/name"):
+                with open("/sys/class/hwmon/" + file + "/name") as f:
+                    contents = f.read().strip()
+                    if contents == "arctic_fan":
                         self.hardwareDeviceIndex = os.path.basename(file)[5:]
                         return
         raise Exception("No hwmon driver for arctic_fan found. Check 'dmesg | tail' and that the module is loaded.")
             
     def read_pwm(self, index):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/pwm' + str(index)) as f:
-            return f.read()
+            return f.read().strip()
 
     def read_rpm(self, index):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/fan' + str(index) + '_input') as f:
-            return  f.read()
+            return  f.read().strip()
 
     def write_pwm(self, index, pwm):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/pwm' + str(index), "w") as f:
@@ -70,3 +71,4 @@ class ArcticFanController():
             self.write_pwm(index, pwm)
         else:
             raise Exception("Cannot set RPM of fan " + str(index) + " without a max speed being set for it.")
+
