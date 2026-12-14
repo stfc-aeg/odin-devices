@@ -55,7 +55,7 @@ class ArcticFanController():
             
     def read_pwm(self, index):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/pwm' + str(index)) as f:
-            return float(f.read().strip())
+            return int(f.read().strip())
 
     def read_rpm(self, index):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/fan' + str(index) + '_input') as f:
