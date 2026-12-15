@@ -56,6 +56,10 @@ class ArcticFanController():
     def read_pwm(self, index):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/pwm' + str(index)) as f:
             return int(f.read().strip())
+        
+    def get_pwm_as_percent(self, index):
+        value = self.read_pwm(index)
+        return value*100/255
 
     def read_rpm(self, index):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/fan' + str(index) + '_input') as f:
@@ -64,9 +68,13 @@ class ArcticFanController():
     def write_pwm(self, index, pwm):
         with open('/sys/class/hwmon/hwmon' + str(self.hardwareDeviceIndex) + '/pwm' + str(index), "w") as f:
             f.write(str(pwm))
+            
+    def write_pwm_percent(self, index, pwm_percent):
+        value = pwm_percent*255/100
+        self.write_pwm(index, value)
 
     def write_rpm(self, index, rpm):
-        if (self.fans[index].maxSpeed != -1):
+        if self.fans[index].maxSpeed <= 0:
             pwm = ((rpm - self.fans[index].minSpeed)/(self.fans[index].maxSpeed - self.fans[index].minSpeed)) * 225
             self.write_pwm(index, pwm)
         else:
