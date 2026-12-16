@@ -76,12 +76,13 @@ class ArcticFanController():
             f.write(str(pwm))
             
     def write_pwm_percent(self, index, pwm_percent, debug=False):
-        value = pwm_percent*255/100
+        value = round(pwm_percent*255/100)
         self.write_pwm(index, value, debug)
 
     def write_rpm(self, index, rpm, debug=False):
         if self.fans[index].maxSpeed <= 0:
             pwm = ((rpm - self.fans[index].minSpeed)/(self.fans[index].maxSpeed - self.fans[index].minSpeed)) * 225
+            pwm = round(pwm)
             self.write_pwm(index, pwm, debug)
         else:
             raise Exception("Cannot set RPM of fan " + str(index) + " without a max speed being set for it.")
